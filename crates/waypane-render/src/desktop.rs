@@ -128,6 +128,7 @@ impl NativeWindow {
                 format: self.texture_format,
                 usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             }));
             self.texture_size = size;
         }
@@ -562,9 +563,9 @@ fn window_attributes(
     }
 }
 
-/// Transparency requires a non-opaque surface. Metal advertises only Opaque/PostMultiplied and
-/// only makes its layer non-opaque for PostMultiplied; elsewhere premultiplied may be offered.
-/// With Auto (neither supported) shadows still show the opaque background.
+/// Transparency requires a non-opaque surface. Metal advertises only Opaque/PreMultiplied,
+/// matching Core Animation's premultiplied layer compositing; other backends may offer
+/// PostMultiplied. With Auto (neither supported) shadows still show the opaque background.
 fn surface_alpha_mode(supported: &[wgpu::CompositeAlphaMode]) -> wgpu::CompositeAlphaMode {
     if supported.contains(&wgpu::CompositeAlphaMode::PostMultiplied) {
         wgpu::CompositeAlphaMode::PostMultiplied
@@ -683,6 +684,7 @@ mod tests {
                     format,
                     usage,
                     view_formats: &[],
+                    texture_binding_view_dimension: None,
                 })
             };
             let source = texture(

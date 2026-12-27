@@ -7,5 +7,5 @@ rust-version.workspace = true
 
 [dependencies]
 bytes = "1"
-lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode"] }
+lz4_flex = { version = "1", default-features = false, features = ["std"] }
 zstd = { version = "0.14", default-features = false }

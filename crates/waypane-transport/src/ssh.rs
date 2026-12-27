@@ -473,10 +473,9 @@ impl SshSession {
             host_key_policy: config.host_key_policy.clone(),
             incoming: incoming_tx,
         };
-        let client_config = Arc::new(client::Config {
-            nodelay: true,
-            ..Default::default()
-        });
+        let mut client_config = client::Config::default();
+        client_config.nodelay = true;
+        let client_config = Arc::new(client_config);
         let mut handle =
             client::connect(client_config, (config.host.as_str(), config.port), handler).await?;
         authenticate(&mut handle, &config).await?;
@@ -950,6 +949,27 @@ mod tests {
         );
         assert!(result.unwrap_err().to_string().contains("cancelled"));
         assert!(!channel.is_pending());
+    }
+
+    #[test]
+    fn loads_passphrase_encrypted_private_key() {
+        const ENCRYPTED_ED25519: &str = concat!(
+            "-----BEGIN OPENSSH PRIVATE KEY-----\n",
+            "b3BlbnNzaC1rZXktdjEAAAAACmFlczI1Ni1jdHIAAAAGYmNyeXB0AAAAGAAAABAvgW361T\n",
+            "ScLfFrCLRNHDVIAAAAGAAAAAEAAAAzAAAAC3NzaC1lZDI1NTE5AAAAIJfkVCKl+aAzobcY\n",
+            "1NXuGD7ZBCIqjarDmhFw5jj+z4gWAAAAkLHmL42sLBCVhHg87WxvegNh3xfUmYxQyso1IH\n",
+            "1uUEtwiVtSg3zGdtBJfwQ/fa9MNWFbkBYTmThi4Ji0oP8rOteVelUsopm/mQjJgvrVJwqY\n",
+            "Mmd3rV3AfMU0X221MD2JCjkKpugD3eK5YN2mKImmo0aSgysO02RwpjkXUSdsVRN8yQ2sGK\n",
+            "oPNeR2BdiF2i97Nw==\n",
+            "-----END OPENSSH PRIVATE KEY-----\n",
+        );
+        let path = temp_file("encrypted-key");
+        std::fs::write(&path, ENCRYPTED_ED25519).unwrap();
+        let key = load_secret_key(&path, Some("waypane-test-passphrase")).unwrap();
+        assert_eq!(key.algorithm().as_str(), "ssh-ed25519");
+        assert!(load_secret_key(&path, Some("wrong-passphrase")).is_err());
+        assert!(load_secret_key(&path, None).is_err());
+        let _ = std::fs::remove_file(path);
     }
 
     #[cfg(unix)]
