@@ -15,5 +15,5 @@ pollster = "1"
 thiserror = "2"
 waypane-core = { path = "../waypane-core" }
 waypipe-client = { path = "../waypipe-client" }
-wgpu = "30.0.1"
+wgpu = "31.0.1"
 winit = { version = "0.30", optional = true, features = ["rwh_06"] }
